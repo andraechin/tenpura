@@ -1,0 +1,13 @@
+{
+  "data": [
+    { "title": "Silverwolf", "images": { "jpg": { "large_image_url": "https://cdn.donmai.us/original/59/3c/593c39c0e7277a266642c4e425681dff.jpg" } } },
+    { "title": "Hu Tao", "images": { "jpg": { "large_image_url": "https://cdn.donmai.us/sample/b2/07/__hu_tao_genshin_impact_drawn_by_maki_irst__sample-b207545c75b0afcbedf23d6e4035e8a9.jpg" } } },
+    { "title": "Robin", "images": { "jpg": { "large_image_url": "https://cdn.donmai.us/sample/da/e4/__robin_honkai_and_1_more_drawn_by_xingqiba_974528265__sample-dae46219127ea260db6fc28f2302742b.jpg" } } },
+    { "title": "Surtr", "images": { "jpg": { "large_image_url": "https://cdn.donmai.us/sample/85/04/__surtr_arknights_and_1_more_drawn_by_ask_askzy__sample-8504803e6d97ed17a2da8eacb34c9eab.jpg" } } },
+    { "title": "Texas", "images": { "jpg": { "large_image_url": "https://cdn.donmai.us/sample/97/d5/__texas_and_texas_the_omertosa_arknights_drawn_by_emprea__sample-97d5fc31cfa6251673fc6d25cc2bca5f.jpg" } } },
+    { "title": "Holo", "images": { "jpg": { "large_image_url": "https://cdn.donmai.us/original/6c/c9/6cc97f9e4003d517c86a48ef378112ec.jpg" } } },
+    { "title": "Miyabi", "images": { "jpg": { "large_image_url": "https://upload-os-bbs.hoyolab.com/upload/2024/12/08/21948602/f740bdc0e5b9681bcb90e1c6c70fa052_6131431979524833892.webp?x-oss-process=image%2Fresize%2Cs_1000%2Fauto-orient%2C0%2Finterlace%2C1%2Fformat%2Cwebp%2Fquality%2Cq_70" } } },
+    { "title": "Link", "images": { "jpg": { "large_image_url": "https://pbs.twimg.com/media/GrzxjVoWMAAu5rM?format=webp&name=large" } } },
+    { "title": "Link (Gerudo)", "images": { "jpg": { "large_image_url": "https://pbs.twimg.com/media/C-MSWSQU0AAXg2b?format=webp&name=large" } } }
+  ]
+}

@@ -1,0 +1,132 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+    background-color: #2f2f33; 
+    overflow-x: clip;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;  /* Fallback for older browsers */
+    min-height: 100dvh; /* Accounts for mobile address bars */
+    font-family: 'Courier New', Courier, monospace;
+}
+
+.material-symbols-outlined {
+  font-variation-settings:
+  'FILL' 0,
+  'wght' 400,
+  'GRAD' 0,
+  'opsz' 24
+}
+
+h1 {
+    color: white;
+    text-align: center;
+}
+
+h2 {
+    color: white;
+    text-align: left;
+}
+
+.carousel {
+    position: relative; /* arrows position against this, not the page */
+    border: 2px 4px solid white;
+    border-radius: 12px;
+    padding: 32px 32px 0px 32px;
+    /* max-width: 1170px; */
+    margin: 0 auto;
+}
+
+.grid-container .grid-item {
+    display: inline-block;
+}
+
+.grid-container {
+    display: grid; /* Activates Grid */
+    max-width: 90dvw; /* Prevents the grid from stretching too wide on large screens */
+    justify-self: center;
+    grid-auto-flow: column; /* Makes the grid flow horizontally */
+    grid-auto-columns: calc((100% - 3 * 24px)/4); /* Each column takes up 1/4 of the container width minus the gaps */
+    @media (max-width: 768px) {
+        grid-auto-columns: calc((100% - 2 * 24px)/3); /* Adjusts for smaller screens */
+    }
+    gap: 24px;
+    overflow: hidden;
+    scroll-snap-type: x mandatory; /* Enables snap scrolling */
+    scroll-behavior: smooth; /* Smooth scrolling */
+    /* Room above/below the cards so the focus glow isn't clipped by overflow: hidden.
+       The negative margin cancels it out so the layout doesn't move. */
+    padding: 24px 0;
+    margin: -24px 0;
+    list-style: none; /* Removes default list styling */
+    -webkit-overflow-scrolling: touch; /* Enables momentum scrolling on iOS */
+}
+
+.grid-container p {
+    color: white;
+    text-align: center;
+    font-family: 'Courier New', Courier, monospace;
+}
+
+.grid-item {
+    height: 90%;
+    /* border: 6px solid rgb(94, 94, 94); */
+    border-radius: 6px;
+    scroll-snap-align: start; /* Aligns the start of the item with the container's snap point */
+}
+
+.grid-item:focus-visible {
+    outline: 6px solid rgb(255, 88, 88);
+    outline-offset: -6px;
+    box-shadow: 
+    0 0 9px 3px rgba(255, 88, 88, 0.3),
+    0 0 12px 6px rgba(255, 88, 88, 0.2),
+    0 0 15px 9px rgba(255, 88, 88, 0.1);
+}
+
+.grid-item:hover {
+    /* border: 6px solid rgb(255, 255, 255); */
+    opacity: 0.60;
+    transition: 0.3s;
+}
+
+.grid-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.arrow-prev, .arrow-next {
+    position: absolute;
+    height: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 1;
+    background-color: rgba(0, 0, 0, 0.2);
+    border: none;
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+    padding: 2.5rem;
+    border-radius: 12px;
+}
+
+.arrow-prev:hover, .arrow-next:hover {
+    background-color: rgba(0, 0, 0, 0.6);
+}
+
+.arrow-prev {
+    left: 0px;
+}
+
+.arrow-next {
+    right: 0px;
+}
+
+
