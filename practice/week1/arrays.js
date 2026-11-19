@@ -38,3 +38,46 @@ function camelize(str) {
 let arr = ["E", "G", "G", "T", "A", "R", "T"];
 let sliced = arr.slice(-4); // returns a new array containing the last 4 elements of arr
 console.log(sliced); // prints ["T", "A", "R", "T"]
+
+let john = { name: "John", age: 25 };
+let pete = { name: "Pete", age: 30 };
+let mary = { name: "Mary", age: 28 };
+
+let users = [ john, pete, mary ];
+
+let names = users.map(user => user.name); // creates a new array containing the names of all users
+console.log(names); // prints ["John", "Pete", "Mary"]
+
+function unique(arr) {
+    let set = new Set(arr); // creates a new Set object from the array, which automatically removes duplicates
+    return Array.from(set); // converts the Set back into an array and returns it
+   // return Array.from(new Set(arr)); // alternative one-liner to achieve the same result
+}
+
+let values = ["Hare", "Krishna", "Hare", "Krishna", "Krishna", "Krishna", "Hare", "Hare", ":-O"];
+console.log(unique(values)); // prints ["Hare", "Krishna", ":-O"]
+
+let arr2 = ["nap", "teachers", "cheaters", "PAN", "ear", "era", "hectares"];
+function aclean(arr2) {
+    let map = new Map();
+    for (let word of arr2) {
+        let sorted = word.toLowerCase().split('').sort().join(''); // sorts the letters of the word in alphabetical order
+        map.set(sorted, word); // uses the sorted letters as the key and the original word as the value
+    }
+    return Array.from(map.values()); // returns an array of the unique words (the values of the map)
+}
+
+let map = new Map();
+map.set("name", "John");
+let keys = Array.from(map.keys()); // creates an array of the keys in the map
+keys.push("more");
+
+import { person } from './objects.js'; // imports the person object from the objects.js file
+
+console.log(person.name); // prints "Andrae"
+
+let keys2 = Array.from(person.keys()); // creates an array of the keys in the person object
+keys2.push("hobby"); // adds "hobby" to the end of the keys2 array
+person.hobby = "cooking"; // adds a new property "hobby" to the person object with the value "cooking"
+
+console.log({ person, keys2 }); // prints the person object and the keys2 array

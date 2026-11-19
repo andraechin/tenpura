@@ -1,4 +1,4 @@
-let person = {
+export let person = {
     name: "Andrae",
     age: 26,
     "likes Tears of The Kingdom": true // multi-word property names must be quoted
