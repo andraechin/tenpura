@@ -1,7 +1,28 @@
 const carousel = document.getElementById('carousel');
 const list = carousel.querySelector('.grid-container');
+const banner = document.querySelector('.banner');
+const bannerImg = document.querySelector('.banner img');
+const bannerTitle = document.querySelector('.banner-title');
 const perPage = 4;
 let items = [...list.querySelectorAll('.grid-item')];
+
+function showBanner(card) {
+    if (!card || !card.dataset.banner) return;          // skeletons have no banner
+    if (bannerImg.src === card.dataset.banner) return;  // already showing it
+
+    bannerImg.classList.add('is-fading');
+    setTimeout(() => {
+        bannerImg.onload = bannerImg.onerror = () => bannerImg.classList.remove('is-fading');
+        bannerImg.src = card.dataset.banner;
+        banner.style.setProperty('--banner-url', `url("${card.dataset.banner}")`);
+        bannerTitle.textContent = card.dataset.title;
+    }, 150);
+}
+
+// Whenever any card gets focus (Tab, arrow keys, or the prev/next buttons), update the banner
+list.addEventListener('focusin', (event) => {
+    showBanner(event.target.closest('.grid-item'));
+});
 
 // If no card has focus yet (e.g. right after reload), the first arrow press focuses card 1
 document.addEventListener('keydown', (event) => {
@@ -52,6 +73,7 @@ async function loadAnime() {
       Page(perPage: 12) {
         media(type: ANIME, status: RELEASING, sort: POPULARITY_DESC) {
           title { romaji english }
+          bannerImage
           coverImage { extraLarge }
         }
       }
@@ -78,23 +100,34 @@ async function loadAnime() {
       const li = document.createElement('li');
       li.className = 'grid-item';
       li.tabIndex = 0;
+      li.dataset.banner = anime.bannerImage || anime.coverImage.extraLarge; // fallback when there's no banner
+      li.dataset.title = title;
 
       const img = document.createElement('img');
       img.src = anime.coverImage.extraLarge;
       img.alt = title;
 
-      const p = document.createElement('p');
-      p.textContent = title;
+      // const p = document.createElement('p');
+      // p.textContent = title;
 
-      li.append(img, p);
+      const ring = document.createElement('span');
+      ring.className = 'ring';
+      ring.setAttribute('aria-hidden', 'true'); // decorative, so screen readers skip it
+
+      li.append(img, ring);
       return li;
     });
 
     list.replaceChildren(...cards);
     items = [...list.querySelectorAll('.grid-item')];
     list.scrollLeft = 0;
+    showBanner(items[0]);
   } catch (err) {
     console.error('Could not load anime:', err);
+    const msg = document.createElement('li');
+    msg.textContent = "Couldn't load anime. Try refreshing the page.";
+    msg.style.color = 'white';
+    list.replaceChildren(msg);
   }
 }
 

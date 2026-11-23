@@ -1,4 +1,9 @@
-*, *::before, *::after {
+:root {
+  --angle: 45deg;
+  --opacity: 0.5;
+}
+
+*, *::before, *::after { /* Apply box-sizing to all elements and pseudo-elements */
   box-sizing: border-box;
 }
 
@@ -23,8 +28,15 @@ body {
   'opsz' 24
 }
 
+.audiowide-regular {
+  font-family: "Audiowide", sans-serif;
+  font-weight: 400;
+  font-style: normal;
+}
+
 h1 {
-    color: white;
+    color: rgb(255, 88, 88);
+    font-family: "Audiowide", sans-serif;
     text-align: center;
 }
 
@@ -33,36 +45,130 @@ h2 {
     text-align: left;
 }
 
-.carousel {
-    position: relative; /* arrows position against this, not the page */
-    border: 2px 4px solid white;
+.banner {
+    position: relative;          /* the title positions against this */
+    width: 100%;
+    aspect-ratio: 1900 / 400;    /* AniList banner proportions */
+    max-height: 520px;
+    margin-bottom: 24px;
+    isolation: isolate;          /* creates a new stacking context for the title */
+}
+
+.banner img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
     border-radius: 12px;
+    background: #3a3a40; /* fallback color while the image loads */
+    transition: opacity 0.3s;
+}
+
+.banner img.is-fading {
+    opacity: 0;
+}
+
+.banner-title {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    margin: 0;
+    padding: 48px 24px 16px;
+    color: white;
+    font-size: 24px;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.75)); /* keeps text readable on any image */
+    border-radius: 0 0 12px 12px;
+}
+
+.banner::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;                               /* behind the banner image */
+    background: var(--banner-url) center / cover no-repeat;
+    filter: blur(20px);
+    opacity: 0.3;
+    transform: translateY(16px);               /* shifts the glow down so it shows mostly underneath */
+    transition: opacity 0.3s;
+}
+
+/* Fade the glow out and in together with the banner */
+.banner:has(img.is-fading)::before {
+    opacity: 0;
+}
+
+.carousel {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto; /* prev | cards | next */
+    grid-template-rows: auto auto auto; /* title | posters | captions */
+    column-gap: 16px;
+    /* border: 0.3rem solid transparent;
+    background-image:
+        linear-gradient(#2f2f33, #2f2f33),
+        conic-gradient(
+            from var(--angle),
+            transparent 0deg 90deg,
+            #ff5858 90deg 180deg,
+            transparent 180deg 270deg,
+            #ff5858 270deg 360deg
+        )
+     ;
+    background-origin: border-box;
+    background-clip: padding-box, border-box;
+    border-radius: 12px;
+    animation: rotate 12s linear infinite; */
     padding: 32px 32px 0px 32px;
-    /* max-width: 1170px; */
     margin: 0 auto;
 }
 
+@property --angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes rotate {
+  to {
+    --angle: 360deg;
+  }
+}
+
+.carousel h2 {
+    grid-column: 1 / -1; /* title spans the full width */
+}
+
 .grid-container .grid-item {
-    display: inline-block;
+    position: relative; /* caption positions against this */
+    display: grid;
+    grid-row: span 2; /* poster row + caption row */
+    grid-template-rows: subgrid; /* image in the poster row, title in the caption row */
 }
 
 .grid-container {
     display: grid; /* Activates Grid */
-    max-width: 90dvw; /* Prevents the grid from stretching too wide on large screens */
-    justify-self: center;
+    grid-column: 2; /* middle column, between the arrows */
+    grid-row: 2 / 4; /* spans the poster and caption rows */
+    grid-template-rows: subgrid; /* hands those rows down to the cards */
     grid-auto-flow: column; /* Makes the grid flow horizontally */
     grid-auto-columns: calc((100% - 3 * 24px)/4); /* Each column takes up 1/4 of the container width minus the gaps */
     @media (max-width: 768px) {
         grid-auto-columns: calc((100% - 2 * 24px)/3); /* Adjusts for smaller screens */
     }
-    gap: 24px;
+    @media (min-width: 1200px) {
+        grid-auto-columns: calc((100% - 4 * 24px)/5); /* Adjusts for larger screens */
+    }
+    @media (min-width: 1600px) {
+        grid-auto-columns: calc((100% - 5 * 24px)/6); /* Adjusts for extra large screens */
+    }
+    column-gap: 24px; /* column-gap only: a row gap would make the arrows taller than the posters */
     overflow: hidden;
     scroll-snap-type: x mandatory; /* Enables snap scrolling */
     scroll-behavior: smooth; /* Smooth scrolling */
     /* Room above/below the cards so the focus glow isn't clipped by overflow: hidden.
        The negative margin cancels it out so the layout doesn't move. */
-    padding: 24px 0;
-    margin: -24px 0;
+    padding: 0px 0px 24px 0px;
+    margin: 0;
     list-style: none; /* Removes default list styling */
     -webkit-overflow-scrolling: touch; /* Enables momentum scrolling on iOS */
 }
@@ -71,22 +177,76 @@ h2 {
     color: white;
     text-align: center;
     font-family: 'Courier New', Courier, monospace;
+    margin: 12px 0 0;
+}
+
+.skeleton-poster {
+    aspect-ratio: 2 / 3; /* same shape as the real posters */
+    border-radius: 6px;
+    background: linear-gradient(90deg, #3a3a40 25%, #4a4a52 50%, #3a3a40 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s linear infinite;
+}
+
+@keyframes shimmer {
+    from { background-position: 200% 0; }
+    to   { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .skeleton-poster { animation: none; } /* respect users who turn off motion */
 }
 
 .grid-item {
-    height: 90%;
-    /* border: 6px solid rgb(94, 94, 94); */
     border-radius: 6px;
     scroll-snap-align: start; /* Aligns the start of the item with the container's snap point */
 }
 
 .grid-item:focus-visible {
-    outline: 6px solid rgb(255, 88, 88);
-    outline-offset: -6px;
-    box-shadow: 
-    0 0 9px 3px rgba(255, 88, 88, 0.3),
-    0 0 12px 6px rgba(255, 88, 88, 0.2),
-    0 0 15px 9px rgba(255, 88, 88, 0.1);
+    outline: none;
+}
+
+/* Parent: holds the glow */
+.ring {
+    display: none;
+    position: absolute;   /* absolute, so it doesn't take a row in the subgrid */
+    inset: 0;
+    border-radius: 6px;
+    pointer-events: none;
+    filter:
+        drop-shadow(0 0 4px #ff5858)
+        drop-shadow(0 0 10px rgb(255 88 88 / 0.6));
+}
+
+.grid-item:focus-visible .ring {
+    display: block;
+}
+
+/* Child: draws the spinning red segments */
+.ring::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 0.3rem;      /* ring thickness */
+    border-radius: inherit;
+    background: conic-gradient(
+        from var(--angle),
+        transparent 0deg,
+        #ffc8c8 90deg,          /* tail: light pink */
+        #ff5858 180deg,         /* head: full red */
+        transparent 180deg,
+        #ffc8c8 270deg,
+        #ff5858 360deg
+    );
+    mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    animation: rotate 8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ring::before { animation: none; }
 }
 
 .grid-item:hover {
@@ -96,24 +256,22 @@ h2 {
 }
 
 .grid-item img {
+    display: block;
     width: 100%;
-    height: 100%;
+    height: auto;
+    aspect-ratio: 2 / 3; /* poster shape */
     object-fit: cover;
     border-radius: 6px;
 }
 
 .arrow-prev, .arrow-next {
-    position: absolute;
-    height: 100%;
-    top: 50%;
-    transform: translateY(-50%);
-    z-index: 1;
+    grid-row: 2; /* the poster row, so they match the poster height */
     background-color: rgba(0, 0, 0, 0.2);
     border: none;
     color: white;
     font-size: 24px;
     cursor: pointer;
-    padding: 2.5rem;
+    padding: 0 12px;
     border-radius: 12px;
 }
 
@@ -122,11 +280,9 @@ h2 {
 }
 
 .arrow-prev {
-    left: 0px;
+    grid-column: 1;
 }
 
 .arrow-next {
-    right: 0px;
+    grid-column: 3;
 }
-
-
