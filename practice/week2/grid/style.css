@@ -98,6 +98,23 @@ h2 {
     opacity: 0;
 }
 
+.banner .banner-logo {
+    position: static;
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 40%;
+    max-height: clamp(48px, 10vw, 140px);  /* scales with screen width */
+    object-fit: contain;
+    border-radius: 0;
+    background: none;
+    filter: drop-shadow(0 2px 8px rgb(0 0 0 / 0.6)); /* keeps light logos readable */
+}
+
+.banner .banner-logo[hidden] {
+    display: none;
+}
+
 .carousel {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto; /* prev | cards | next */

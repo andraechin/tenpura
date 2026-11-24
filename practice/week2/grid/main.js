@@ -2,20 +2,113 @@ const carousel = document.getElementById('carousel');
 const list = carousel.querySelector('.grid-container');
 const banner = document.querySelector('.banner');
 const bannerImg = document.querySelector('.banner img');
-const bannerTitle = document.querySelector('.banner-title');
+const bannerLogo = document.querySelector('.banner-logo');
+const bannerTitleText = document.querySelector('.banner-title-text');
 const perPage = 4;
 let items = [...list.querySelectorAll('.grid-item')];
 
+// function showBanner(card) {
+//     if (!card || !card.dataset.banner) return;          // skeletons have no banner
+//     if (bannerImg.src === card.dataset.banner) return;  // already showing it
+
+//     bannerImg.classList.add('is-fading');
+//     setTimeout(() => {
+//         bannerImg.onload = bannerImg.onerror = () => bannerImg.classList.remove('is-fading');
+//         bannerImg.src = card.dataset.banner;
+//         banner.style.setProperty('--banner-url', `url("${card.dataset.banner}")`);
+//         bannerTitle.textContent = card.dataset.title;
+//     }, 150);
+// }
+
+const TMDB_IMG = 'https://image.tmdb.org/t/p/w500';
+const logoCache = new Map(); // title → logo URL (or null), so each show is looked up once
+let currentCard = null;
+
+// "Black Clover Season 2" → "Black Clover" (TMDB lists seasons inside one show)
+function cleanTitle(title) {
+    return title
+        .replace(/\s+(season|part|cour)\s*\d+.*$/i, '')
+        .replace(/\s+\d+(st|nd|rd|th)\s+season.*$/i, '')
+        .replace(/[\s:\-–]+$/, '')
+        .trim();
+}
+
+async function tmdb(path) {
+    const res = await fetch(`https://api.themoviedb.org/3${path}`, {
+        headers: { Authorization: `Bearer ${TMDB_TOKEN}`, accept: 'application/json' },
+        signal: AbortSignal.timeout(5000),
+    });
+    if (!res.ok) throw new Error(`TMDB ${res.status}`);
+    return res.json();
+}
+
+async function findLogo(card) {
+    const key = card.dataset.title;
+    if (logoCache.has(key)) return logoCache.get(key);
+    if (typeof TMDB_TOKEN === 'undefined') return null; // no config.js, so just use text titles
+
+    const type = card.dataset.format === 'MOVIE' ? 'movie' : 'tv';
+    // Try the English title first, then the romaji one
+    const names = [...new Set(
+        [card.dataset.title, card.dataset.romaji].filter(Boolean).map(cleanTitle)
+    )];
+
+    let logo = null;
+    try {
+        for (const name of names) {
+            const search = await tmdb(`/search/${type}?query=${encodeURIComponent(name)}`);
+            // Only accept Japanese animation, so "ONE PIECE" doesn't match the live-action show
+            const match = search.results.find(
+                (r) => r.genre_ids.includes(16) && r.original_language === 'ja'
+            );
+            if (!match) continue;
+
+            const images = await tmdb(`/${type}/${match.id}/images?include_image_language=en,null,ja`);
+            const pick =
+                images.logos.find((l) => l.iso_639_1 === 'en') || // English logo first
+                images.logos.find((l) => !l.iso_639_1) ||         // then language-neutral
+                images.logos[0];                                  // then anything (e.g. Japanese)
+            if (pick) logo = TMDB_IMG + pick.file_path;
+            break;
+        }
+    } catch (err) {
+        console.warn('Logo lookup failed:', err);
+    }
+
+    logoCache.set(key, logo);
+    return logo;
+}
+
 function showBanner(card) {
-    if (!card || !card.dataset.banner) return;          // skeletons have no banner
-    if (bannerImg.src === card.dataset.banner) return;  // already showing it
+    if (!card || !card.dataset.banner || card === currentCard) return;
+    currentCard = card;
 
     bannerImg.classList.add('is-fading');
-    setTimeout(() => {
+    bannerLogo.hidden = true; // hide the previous show's logo right away
+
+    setTimeout(async () => {
         bannerImg.onload = bannerImg.onerror = () => bannerImg.classList.remove('is-fading');
         bannerImg.src = card.dataset.banner;
         banner.style.setProperty('--banner-url', `url("${card.dataset.banner}")`);
-        bannerTitle.textContent = card.dataset.title;
+        bannerTitleText.textContent = card.dataset.title;
+        bannerTitleText.hidden = false;
+
+        const logo = await findLogo(card);
+        // If the user moved to another card while we waited, don't show this logo
+        if (card !== currentCard || !logo) return;
+
+        const reveal = () => {
+            if (card !== currentCard) return;
+            bannerLogo.alt = card.dataset.title;
+            bannerLogo.hidden = false;
+            bannerTitleText.hidden = true;
+        };
+
+        if (bannerLogo.src === logo && bannerLogo.complete) reveal(); // same image, already loaded
+        else {
+            bannerLogo.onload = reveal;
+            bannerLogo.src = logo;
+        }
     }, 150);
 }
 
@@ -73,6 +166,7 @@ async function loadAnime() {
       Page(perPage: 12) {
         media(type: ANIME, status: RELEASING, sort: POPULARITY_DESC) {
           title { romaji english }
+          format
           bannerImage
           coverImage { extraLarge }
         }
@@ -102,6 +196,8 @@ async function loadAnime() {
       li.tabIndex = 0;
       li.dataset.banner = anime.bannerImage || anime.coverImage.extraLarge; // fallback when there's no banner
       li.dataset.title = title;
+      li.dataset.romaji = anime.title.romaji;
+      li.dataset.format = anime.format; // TV, MOVIE, etc. Decides which TMDB search to use
 
       const img = document.createElement('img');
       img.src = anime.coverImage.extraLarge;
