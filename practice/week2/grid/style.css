@@ -18,6 +18,14 @@ body {
     min-height: 100vh;  /* Fallback for older browsers */
     min-height: 100dvh; /* Accounts for mobile address bars */
     font-family: 'Courier New', Courier, monospace;
+    display: flex;
+    flex-direction: column; /* stack the page's sections vertically */
+}
+
+/* Sits at the bottom of the page, even when the content is shorter than the window */
+dotlottie-wc {
+    margin-top: auto;   /* takes up the leftover space above it, pushing it down */
+    align-self: center; /* centers it horizontally */
 }
 
 .material-symbols-outlined {
@@ -50,6 +58,7 @@ h2 {
     width: 100%;
     aspect-ratio: 1900 / 400;    /* AniList banner proportions */
     max-height: 520px;
+    min-height: 0;               /* stop a tall image (e.g. a portrait cover) from stretching the banner */
     margin-bottom: 24px;
     isolation: isolate;          /* creates a new stacking context for the title */
 }
@@ -79,6 +88,21 @@ h2 {
     font-size: 24px;
     background: linear-gradient(transparent, rgba(0, 0, 0, 0.75)); /* keeps text readable on any image */
     border-radius: 0 0 12px 12px;
+    display: flex;               /* logo on the left, title text on the right */
+    align-items: flex-end;       /* both sit on the bottom edge */
+    gap: 24px;
+}
+
+.banner-title-text {
+    margin-left: auto;           /* pushes the text to the right, even when there's no logo */
+    text-align: right;
+    text-shadow: 0 1px 4px rgb(0 0 0 / 0.6);
+    font-family: "Audiowide", sans-serif;
+    font-size: clamp(1rem, 0.909rem + 0.455vw, 1.5rem); /* scales with screen width */
+    background: #ff5858;
+    color:#000;
+    padding: 4px 8px;
+    border-radius: 6px;
 }
 
 .banner::before {
@@ -120,21 +144,7 @@ h2 {
     grid-template-columns: auto minmax(0, 1fr) auto; /* prev | cards | next */
     grid-template-rows: auto auto auto; /* title | posters | captions */
     column-gap: 16px;
-    /* border: 0.3rem solid transparent;
-    background-image:
-        linear-gradient(#2f2f33, #2f2f33),
-        conic-gradient(
-            from var(--angle),
-            transparent 0deg 90deg,
-            #ff5858 90deg 180deg,
-            transparent 180deg 270deg,
-            #ff5858 270deg 360deg
-        )
-     ;
-    background-origin: border-box;
-    background-clip: padding-box, border-box;
-    border-radius: 12px;
-    animation: rotate 12s linear infinite; */
+    width: 100%; /* body is a flex column now, and margin: auto would otherwise shrink the carousel */
     padding: 32px 32px 0px 32px;
     margin: 0 auto;
 }
@@ -279,6 +289,39 @@ h2 {
     aspect-ratio: 2 / 3; /* poster shape */
     object-fit: cover;
     border-radius: 6px;
+}
+
+/* Show logo over the bottom of the poster */
+.grid-item img.card-logo {
+    position: absolute;   /* absolute, so it doesn't take a row in the subgrid */
+    left: 10%;
+    right: 10%;
+    bottom: 8%;
+    width: 80%;
+    height: 22%;
+    aspect-ratio: auto;
+    object-fit: contain;
+    object-position: bottom center;
+    border-radius: 0;
+    filter: drop-shadow(0 1px 4px rgb(0 0 0 / 0.5)); /* keeps light logos readable */
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+}
+
+.grid-item.has-logo img.card-logo {
+    opacity: 1;
+}
+
+/* Darkens the bottom of the poster behind the logo.
+   ::before (not ::after) so it paints before the logo, not on top of it */
+.grid-item.has-logo::before {
+    content: "";
+    position: absolute;
+    inset: 50% 0 0 0;
+    border-radius: 0 0 6px 6px;
+    background: linear-gradient(transparent, rgb(0 0 0 / 0.7));
+    pointer-events: none;
 }
 
 .arrow-prev, .arrow-next {
