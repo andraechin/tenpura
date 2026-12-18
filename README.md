@@ -1,6 +1,6 @@
 # Tenpura
 
-A TV-style browse app for anime, navigated with arrow keys. The plan is to build it in React and TypeScript. Right now the repo holds weekly JavaScript practice and a plain HTML/CSS/JS prototype of the browse screen.
+A TV-style browse app for anime, navigated with arrow keys. The plan is to build it in React and TypeScript. Right now the repo holds weekly JavaScript practice and a TypeScript prototype of the browse screen.
 
 ## The grid prototype
 
@@ -13,10 +13,21 @@ A TV-style browse app for anime, navigated with arrow keys. The plan is to build
 
 ### Running it
 
-1. Serve the folder over HTTP. Either works:
+The source is TypeScript (`src/main.ts`), so build it once before opening the page:
+
+1. Install and build:
+
+   ```
+   cd practice/week2/grid
+   npm install
+   npm run build
+   ```
+
+   This compiles `src/main.ts` to `dist/main.js`, which `index.html` loads. Use `npm run dev` instead to rebuild on every save.
+2. Serve the folder over HTTP. Either works:
    - VS Code's **Live Server** extension: right-click `index.html` → *Open with Live Server*
-   - From the repo root: `npx serve practice/week2/grid`
-2. Open the URL it prints.
+   - From the `grid` folder: `npx serve`
+3. Open the URL it prints.
 
 The page runs without a TMDB token. Without one, the banner shows text titles.
 
@@ -33,7 +44,7 @@ The page runs without a TMDB token. Without one, the banner shows text titles.
 
 ### How the logo lookup works
 
-For each show, `findLogo()` in `main.js`:
+For each show, `findLogo()` in `src/main.ts`:
 
 1. Removes season and part suffixes from the title ("Black Clover Season 2" → "Black Clover"), since TMDB lists every season under one show.
 2. Searches TMDB by the English title, then by the romaji title. It only accepts results that are Japanese-language animation, so a live-action show with the same name doesn't match.
@@ -46,11 +57,11 @@ For each show, `findLogo()` in `main.js`:
 practice/
   week1/          loops, functions, arrow functions, arrays, objects
   week2/          promises, async/await, try/catch, fetch
-    grid/         browse-screen prototype (index.html, main.js, style.css)
+    grid/         browse-screen prototype (index.html, src/main.ts, style.css)
 ```
 
 Run a practice file with Node, for example `node practice/week2/try-catch.js`. A few files, such as `objects.js` and `functions.js`, call `prompt()` or `confirm()`. Those only exist in the browser, so paste those files into the browser's DevTools console instead.
 
 ## Dependencies
 
-The prototype loads everything it needs from CDNs: Google Fonts (Audiowide, Material Symbols) and the [dotLottie web component](https://github.com/LottieFiles/dotlottie-web). `package.json` also lists `@lottiefiles/dotlottie-wc`, but the page doesn't use that local copy yet, so you don't need `npm install` to run it.
+The prototype's only installed dependency is TypeScript, used to build `src/main.ts`. Everything the page loads at runtime comes from CDNs: Google Fonts (Audiowide, Material Symbols) and the [dotLottie web component](https://github.com/LottieFiles/dotlottie-web).
