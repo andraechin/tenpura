@@ -1,0 +1,13 @@
+{
+  "name": "tenpura",
+  "version": "0.1.0",
+  "description": "TV-style anime browser navigated with arrow keys",
+  "private": true,
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}
